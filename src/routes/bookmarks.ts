@@ -1,0 +1,57 @@
+import { Router, Request, Response } from 'express';
+import * as service from '../services/bookmarkService';
+import { ValidationError } from '../utils/validate';
+
+const router = Router();
+
+// TODO: add pagination (limit/offset) to GET /bookmarks
+router.get('/', (_req: Request, res: Response) => {
+  res.json(service.list());
+});
+
+router.post('/', (req: Request, res: Response) => {
+  // FIXME: missing validation on POST body — crashes on null input
+  const ownerId = (req.header('x-user-id') ?? 'anonymous').toString();
+  try {
+    const created = service.create(req.body, ownerId);
+    res.status(201).json(created);
+  } catch (err) {
+    if (err instanceof ValidationError) {
+      return res.status(400).json({ error: err.message });
+    }
+    throw err;
+  }
+});
+
+router.get('/:id', (req: Request, res: Response) => {
+  const bookmark = service.getById(req.params.id);
+  if (!bookmark) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  res.json(bookmark);
+});
+
+router.put('/:id', (req: Request, res: Response) => {
+  try {
+    const updated = service.update(req.params.id, req.body);
+    if (!updated) {
+      return res.status(404).json({ error: 'Not found' });
+    }
+    res.json(updated);
+  } catch (err) {
+    if (err instanceof ValidationError) {
+      return res.status(400).json({ error: err.message });
+    }
+    throw err;
+  }
+});
+
+router.delete('/:id', (req: Request, res: Response) => {
+  const deleted = service.remove(req.params.id);
+  if (!deleted) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  res.status(204).send();
+});
+
+export default router;
