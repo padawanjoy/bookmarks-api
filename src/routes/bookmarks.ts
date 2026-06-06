@@ -1,12 +1,20 @@
 import { Router, Request, Response } from 'express';
 import * as service from '../services/bookmarkService';
 import { ValidationError } from '../utils/validate';
+import { toCsv } from '../utils/csv';
 
 const router = Router();
 
 // TODO: add pagination (limit/offset) to GET /bookmarks
 router.get('/', (_req: Request, res: Response) => {
   res.json(service.list());
+});
+
+router.get('/export.csv', (_req: Request, res: Response) => {
+  const csv = toCsv(service.list());
+  res.header('Content-Type', 'text/csv');
+  res.attachment('bookmarks.csv');
+  res.send(csv);
 });
 
 router.post('/', (req: Request, res: Response) => {
