@@ -10,6 +10,11 @@ router.get('/', (_req: Request, res: Response) => {
   res.json(service.list());
 });
 
+router.get('/search', (req: Request, res: Response) => {
+  const query = (req.query.q ?? '').toString();
+  res.json(service.search(query));
+});
+
 router.get('/export.csv', (_req: Request, res: Response) => {
   const csv = toCsv(service.list());
   res.header('Content-Type', 'text/csv');
