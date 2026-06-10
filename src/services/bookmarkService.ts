@@ -51,3 +51,17 @@ export function update(id: string, input: BookmarkInput): Bookmark | undefined {
 export function remove(id: string): boolean {
   return store.remove(id);
 }
+
+export function search(query: string): Bookmark[] {
+  const q = query.trim().toLowerCase();
+  if (q.length === 0) {
+    return [];
+  }
+  return store.all().filter((b) => {
+    return (
+      b.title.toLowerCase().includes(q) ||
+      b.url.toLowerCase().includes(q) ||
+      b.tags.some((tag) => tag.toLowerCase().includes(q))
+    );
+  });
+}
