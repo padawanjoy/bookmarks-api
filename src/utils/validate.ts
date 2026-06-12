@@ -11,6 +11,10 @@ export class ValidationError extends Error {
   }
 }
 
+export function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 // TODO: reject URLs longer than 2048 characters
 export function isValidUrl(value: string): boolean {
   try {

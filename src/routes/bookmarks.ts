@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import * as service from '../services/bookmarkService';
-import { ValidationError } from '../utils/validate';
+import { ValidationError, isPlainObject } from '../utils/validate';
 import { toCsv } from '../utils/csv';
 
 const router = Router();
@@ -24,9 +24,12 @@ router.get('/export.csv', (_req: Request, res: Response) => {
 
 router.post('/', (req: Request, res: Response) => {
   // FIXME: missing validation on POST body — crashes on null input
+  if (!isPlainObject(req.body)) {
+    return res.status(400).json({ error: 'Request body must be a JSON object' });
+  }
   const ownerId = (req.header('x-user-id') ?? 'anonymous').toString();
   try {
-    const created = service.create(req.body, ownerId);
+    const created = service.create(req.body as any, ownerId);
     res.status(201).json(created);
   } catch (err) {
     if (err instanceof ValidationError) {
