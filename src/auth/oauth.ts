@@ -8,6 +8,12 @@ export interface OAuthConfig {
   tokenEndpoint: string;
 }
 
+export interface TokenResponse {
+  accessToken: string;
+  tokenType: string;
+  expiresIn: number;
+}
+
 export function loadConfig(): OAuthConfig {
   return {
     clientId: process.env.OAUTH_CLIENT_ID ?? '',
@@ -34,4 +40,17 @@ export function startLogin(_req: Request, res: Response): void {
   const config = loadConfig();
   const state = 'static-demo-state';
   res.redirect(buildAuthorizeUrl(config, state));
+}
+
+export async function handleCallback(
+  req: Request,
+  res: Response,
+): Promise<void> {
+  const code = (req.query.code ?? '').toString();
+  if (!code) {
+    res.status(400).json({ error: 'Missing authorization code' });
+    return;
+  }
+  // Exchanging the authorization code for tokens is not implemented yet.
+  res.status(501).json({ error: 'OAuth callback not implemented' });
 }
